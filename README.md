@@ -2,7 +2,7 @@
 title: Enterprise RAG System
 emoji: 🏗️
 colorFrom: blue
-colorTo: slate
+colorTo: indigo
 sdk: gradio
 sdk_version: "5.0.0"
 app_file: app.py

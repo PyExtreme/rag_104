@@ -165,11 +165,13 @@ def answer_query(
     pipe = _get_pipeline()
 
     if not pipe["indexed"]:
-        history.append((question, "⚠️ No documents indexed yet. Please upload a document first."))
+        history.append({"role": "user", "content": question})
+        history.append({"role": "assistant", "content": "⚠️ No documents indexed yet. Please upload a document first."})
         return history, "", ""
 
     if not pipe["llm_ok"]:
-        history.append((question, "⚠️ LLM backend not available. Check your GROQ_API_KEY or Ollama server."))
+        history.append({"role": "user", "content": question})
+        history.append({"role": "assistant", "content": "⚠️ LLM backend not available. Check your GROQ_API_KEY or Ollama server."})
         return history, "", ""
 
     t0 = time.time()
@@ -235,7 +237,8 @@ def answer_query(
         f"Citations: {len(response.citations)}"
     )
 
-    history.append((question, response.answer))
+    history.append({"role": "user", "content": question})
+    history.append({"role": "assistant", "content": response.answer})
     return history, details_md, trace
 
 
@@ -296,12 +299,7 @@ Upload your own documents or query the pre-loaded samples. Every answer is groun
 def build_ui() -> gr.Blocks:
     """Construct the Gradio Blocks interface."""
 
-    theme = gr.themes.Soft(
-        primary_hue="blue",
-        secondary_hue="slate",
-    )
-
-    with gr.Blocks(theme=theme, title="Enterprise RAG", css=".chatbot {min-height:420px}") as demo:
+    with gr.Blocks(title="Enterprise RAG") as demo:
         gr.Markdown(DESCRIPTION)
 
         with gr.Row():
@@ -326,8 +324,6 @@ def build_ui() -> gr.Blocks:
                 chatbot = gr.Chatbot(
                     label="RAG Chat",
                     height=420,
-                    show_copy_button=True,
-                    type="tuples",
                 )
                 with gr.Row():
                     msg = gr.Textbox(
@@ -375,4 +371,5 @@ if __name__ == "__main__":
         server_name="0.0.0.0",
         server_port=int(os.environ.get("PORT", 7860)),
         share=False,
+        theme=gr.themes.Soft(primary_hue="blue", secondary_hue="slate"),
     )
